@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastCompress - Responsive Image Compressor</title>
+  <meta name="description" content="FastCompress: a fast, responsive, SEO-friendly image compression tool. Choose compression level, format, and size to optimize images for web performance.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/fastcompress">
+  <!-- Open Graph -->
+  <meta property="og:title" content="FastCompress - Responsive Image Compressor">
+  <meta property="og:description" content="Compress images easily with adjustable quality, format selection, and responsive UI. Optimize photos for faster websites and better SEO.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/fastcompress">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Structured Data for SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FastCompress",
+    "url": "https://example.com/fastcompress",
+    "description": "Responsive, client-side image compression tool with adjustable quality and formats.",
+    "applicationCategory": "Image Tools",
+    "image": "https://example.com/fastcompress/og-image.png"
+  }
+  </script>
+
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:linear-gradient(180deg,#071025 0%, #0b1220 100%); color:#e6eef8; -webkit-font-smoothing:antialiased}
+    header{padding:2rem 1rem; text-align:center}
+    header h1{margin:0;font-size:1.6rem}
+    header p{margin:.5rem 0 0;color:var(--muted)}
+    main{max-width:1000px;margin:1.25rem auto;padding:1rem}
+    .grid{display:grid;grid-template-columns:1fr;gap:1rem}
+    @media(min-width:900px){.grid{grid-template-columns:420px 1fr}}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03)); border-radius:12px; padding:1rem; box-shadow:0 6px 18px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03)}
+    .u-small{font-size:.9rem;color:var(--muted)}
+    .input-file{border:2px dashed rgba(255,255,255,0.04); padding:1rem; border-radius:8px; text-align:center; cursor:pointer}
+    .controls{display:flex;flex-direction:column;gap:.75rem}
+    .row{display:flex;gap:.5rem;align-items:center}
+    label{font-weight:600}
+    input[type=range]{width:100%}
+    select,input[type=number]{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:.4rem .6rem;border-radius:8px;color:inherit}
+    button{background:var(--accent);border:none;padding:.6rem .9rem;border-radius:8px;color:#021025;font-weight:700;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .preview{display:grid;grid-auto-rows:min-content;gap:.75rem}
+    img.preview-img{max-width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    .meta{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.5rem}
+    .results{display:flex;gap:.5rem;flex-wrap:wrap}
+    small.note{display:block;color:var(--muted)}
+    footer{max-width:1000px;margin:1rem auto;padding:1rem;text-align:center;color:var(--muted);font-size:.9rem}
+    .drop-active{background:linear-gradient(180deg, rgba(6,182,212,0.06), rgba(6,182,212,0.02)); border-color:rgba(6,182,212,0.4)}
+    .sr-only{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FastCompress</h1>
+    <p>Client-side, responsive image compression — pick quality, format, and dimensions. No servers, privacy-friendly.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Compression Controls</h2>
+        <p class="u-small">Adjust the quality and options before compressing. Works entirely in the browser.</p>
+
+        <form id="options" class="controls" onsubmit="return false;" aria-describedby="options-desc">
+          <div id="options-desc" class="sr-only">Choose compression level, output format, maximum width/height, and process images.</div>
+
+          <div class="input-file" id="dropzone" tabindex="0" role="button" aria-label="Drop or click to select images">
+            <input id="file-input" type="file" accept="image/*" multiple style="display:none">
+            <div>
+              <strong>Drop images here</strong>
+              <div class="u-small">or click to browse (JPEG, PNG, WEBP supported). Max 10 images at once.</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="quality">Quality:</label>
+            <input id="quality" type="range" min="10" max="100" step="1" value="80" aria-valuemin="10" aria-valuemax="100">
+            <span id="quality-val" class="u-small">80</span>
+          </div>
+
+          <div class="row">
+            <label for="format">Output format:</label>
+            <select id="format">
+              <option value="image/jpeg">JPEG (good compatibility)</option>
+              <option value="image/webp">WebP (better quality & smaller size)</option>
+              <option value="image/png">PNG (lossless; large)</option>
+            </select>
+          </div>
+          <div>
+            <label for="maxwidth" style="margin-left:auto">Max width:</label>
+            <input id="maxwidth" type="number" min="1" placeholder="Auto" title="Set maximum width in pixels">
+          </div>
+
+          <div class="row">
+            <label for="maxheight">Max height:</label>
+            <input id="maxheight" type="number" min="1" placeholder="Auto">
+            
+            <button id="process" class="" style="margin-left:auto">Compress</button>
+            <button id="clear" class="" type="button">Clear</button>
+            
+          </div>
+
+          <div class="row results" aria-live="polite">
+            <div class="meta">Selected: <span id="count">0</span></div>
+            <div class="meta">Total original: <span id="original-size">0 KB</span></div>
+          </div>
+
+        </form>
+
+        <div style="margin-top:1rem;">
+          <small class="note">Tip: Use WebP for best compression. Quality affects visual fidelity — test different values for your images.</small>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Preview & Download</h2>
+        <div id="preview-area" class="preview" aria-live="polite">
+          <div class="u-small">No images selected.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>Built for performance & SEO • Client-side only • No uploads</div>
+  </footer>
+
+  <script>
+    // Small, dependency-free image compressor
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+    const qualityInput = document.getElementById('quality');
+    const qualityVal = document.getElementById('quality-val');
+    const formatSelect = document.getElementById('format');
+    const maxWidthInput = document.getElementById('maxwidth');
+    const maxHeightInput = document.getElementById('maxheight');
+    const processBtn = document.getElementById('process');
+    const clearBtn = document.getElementById('clear');
+    const previewArea = document.getElementById('preview-area');
+    const countEl = document.getElementById('count');
+    const originalSizeEl = document.getElementById('original-size');
+
+    let files = [];
+
+    function humanSize(bytes){
+      if(bytes === 0) return '0 KB';
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + ['B','KB','MB','GB'][i];
+    }
+
+    function updateUI(){
+      countEl.textContent = files.length;
+      const total = files.reduce((s,f)=>s+f.size,0);
+      originalSizeEl.textContent = humanSize(total);
+
+      previewArea.innerHTML = '';
+      if(files.length === 0){
+        previewArea.innerHTML = '<div class="u-small">No images selected.</div>';
+        return;
+      }
+
+      files.forEach((file,idx)=>{
+        const wrapper = document.createElement('div');
+        wrapper.className = 'preview-item';
+        const img = document.createElement('img');
+        img.className = 'preview-img';
+        img.alt = file.name;
+        img.loading = 'lazy';
+        wrapper.appendChild(img);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.innerHTML = `<div>${file.name}</div><div>Original: ${humanSize(file.size)}</div>`;
+        wrapper.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.marginTop = '.5rem';
+        const downloadBtn = document.createElement('button');
+        downloadBtn.textContent = 'Download compressed';
+        downloadBtn.disabled = true;
+        actions.appendChild(downloadBtn);
+        wrapper.appendChild(actions);
+
+        previewArea.appendChild(wrapper);
+
+        // Load thumbnail
+        const reader = new FileReader();
+        reader.onload = e=> img.src = e.target.result;
+        reader.readAsDataURL(file);
+
+        downloadBtn.addEventListener('click', ()=> compressAndDownload(file, idx));
+      });
+    }
+
+    // Drag & drop
+    ['dragenter','dragover'].forEach(e=> dropzone.addEventListener(e, ev=>{ ev.preventDefault(); dropzone.classList.add('drop-active'); }));
+    ['dragleave','drop'].forEach(e=> dropzone.addEventListener(e, ev=>{ ev.preventDefault(); dropzone.classList.remove('drop-active'); }));
+    dropzone.addEventListener('click', ()=> fileInput.click());
+    dropzone.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+
+    dropzone.addEventListener('drop', ev=>{
+      const picked = Array.from(ev.dataTransfer.files || []).filter(f=>f.type.startsWith('image/'));
+      addFiles(picked);
+    });
+
+    fileInput.addEventListener('change', e=> addFiles(Array.from(e.target.files)));
+
+    function addFiles(list){
+      const allowed = list.slice(0,10);
+      files = files.concat(allowed);
+      if(files.length>50) files = files.slice(0,50); // safety
+      updateUI();
+    }
+
+    clearBtn.addEventListener('click', ()=>{ files = []; fileInput.value=''; updateUI(); });
+
+    qualityInput.addEventListener('input', ()=> qualityVal.textContent = qualityInput.value);
+
+    processBtn.addEventListener('click', async ()=>{
+      if(!files.length) return alert('Please select images first.');
+      // Batch compress and create download links
+      for(let i=0;i<files.length;i++){
+        await compressAndCreateLink(files[i], i);
+      }
+      alert('Compression complete. Use the "Download compressed" buttons or right-click compressed preview images.');
+    });
+
+    // Compress file and auto-download
+    async function compressAndCreateLink(file, index){
+      try{
+        const blob = await compressFile(file);
+        const url = URL.createObjectURL(blob);
+
+        // attach compressed preview & download
+        const previewItems = previewArea.querySelectorAll('.preview-item');
+        const item = previewItems[index];
+        if(!item) return;
+
+        let compressedImg = item.querySelector('.compressed-img');
+        if(!compressedImg){
+          compressedImg = document.createElement('img');
+          compressedImg.className = 'preview-img compressed-img';
+          compressedImg.style.marginTop = '.6rem';
+          item.appendChild(compressedImg);
+        }
+        compressedImg.src = url;
+
+        const downloadBtn = item.querySelector('button');
+        downloadBtn.disabled = false;
+        downloadBtn.onclick = ()=>{
+          const a = document.createElement('a');
+          a.href = url;
+          const ext = mimeToExt(formatSelect.value);
+          a.download = file.name.replace(/\.[^.]+$/,'') + '-compressed.' + ext;
+          a.click();
+        }
+
+        // add size info
+        let info = item.querySelector('.info');
+        if(!info){
+          info = document.createElement('div');
+          info.className='info u-small';
+          item.appendChild(info);
+        }
+        info.textContent = 'Compressed: ' + humanSize(blob.size);
+
+      }catch(err){ console.error(err); }
+    }
+
+    async function compressAndDownload(file, index){
+      const blob = await compressFile(file);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const ext = mimeToExt(formatSelect.value);
+      a.download = file.name.replace(/\.[^.]+$/,'') + '-compressed.' + ext;
+      a.click();
+    }
+
+    function mimeToExt(mime){
+      return {
+        'image/jpeg':'jpg',
+        'image/webp':'webp',
+        'image/png':'png'
+      }[mime]||'img';
+    }
+
+    // Core compression using canvas
+    function compressFile(file){
+      return new Promise((resolve,reject)=>{
+        const img = new Image();
+        img.onload = async ()=>{
+          try{
+            const maxW = parseInt(maxWidthInput.value) || img.width;
+            const maxH = parseInt(maxHeightInput.value) || img.height;
+            const [newW,newH] = fitDimensions(img.width, img.height, maxW, maxH);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = newW;
+            canvas.height = newH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, newW, newH);
+
+            const outType = formatSelect.value;
+            const quality = Math.max(0.01, Math.min(1, qualityInput.value / 100));
+
+            // For PNG, convert to WebP or reduce size by resizing; canvas toBlob ignores quality for PNG in many browsers
+            canvas.toBlob((blob)=>{
+              if(!blob) return reject(new Error('Compression failed'));
+              resolve(blob);
+            }, outType, quality);
+          }catch(e){ reject(e); }
+        };
+        img.onerror = ()=> reject(new Error('Invalid image'));
+
+        const reader = new FileReader();
+        reader.onload = e=> img.src = e.target.result;
+        reader.onerror = ()=> reject(new Error('Could not read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fitDimensions(w,h,maxW,maxH){
+      if(!maxW && !maxH) return [w,h];
+      let ratio = Math.min(maxW / w, maxH / h);
+      if(!maxW) ratio = maxH / h;
+      if(!maxH) ratio = maxW / w;
+      ratio = Math.min(1, ratio || 1);
+      return [Math.round(w * ratio), Math.round(h * ratio)];
+    }
+
+    // Accessibility: keyboard support for file dialog
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ files = []; updateUI(); } });
+
+    // Initial UI
+    updateUI();
+
+    // SEO-friendly: provide small function to generate sitemap entry (for dev use)
+    function generateSitemapHint(){
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/fastcompress</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n</urlset>`;
+    }
+
+  </script>
+</body>
+</html>
